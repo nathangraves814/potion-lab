@@ -26,6 +26,11 @@
 
 * { box-sizing: border-box; }
 
+/* An author `display` beats the browser's own [hidden] rule, and both #app and
+   .sheet set one. Without this the shelf panel never hides: it sits at z-index 60
+   over the splash and eats the button underneath it. */
+[hidden] { display: none !important; }
+
 html, body { height: 100%; }
 
 body {
@@ -151,7 +156,8 @@ header {
 
 .recipe {
   display: flex; align-items: center; justify-content: center; gap: 10px;
-  margin: 2px 16px 0;
+  width: min(100% - 32px, 380px);
+  margin: 2px auto 0;
   padding: 9px 16px;
   border-radius: 999px;
   background: rgba(11, 7, 24, 0.55);
