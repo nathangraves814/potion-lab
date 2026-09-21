@@ -1,0 +1,427 @@
+/* Potion Lab — one committed look: a workroom after dark, lit by a single warm
+   lamp. There is no light theme on purpose; every colour below is painted
+   explicitly so the page never borrows a host background. */
+
+:root {
+  --ink:        #0b0718;
+  --ink-2:      #140c28;
+  --room:       #1a1133;
+  --room-2:     #2c1b4e;
+  --room-3:     #3b2662;
+  --wood:       #40273f;
+  --wood-2:     #5a3559;
+  --lamp:       #ffc46b;
+  --lamp-dim:   #a87f3e;
+  --magic:      #6fe3ae;
+  --parchment:  #f2e6d2;
+  --muted:      #9c8dc2;
+  --line:       rgba(255, 255, 255, 0.10);
+  --glass:      rgba(255, 255, 255, 0.055);
+
+  --display: 'Grandstander', 'Trebuchet MS', 'Verdana', sans-serif;
+  --ui: 'Lexend', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--parchment);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; border-radius: 8px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0;
+  margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ------------------------------------------------------------- the door */
+
+#splash {
+  position: fixed; inset: 0; z-index: 40;
+  display: grid; place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(60% 46% at 50% 26%, rgba(255, 196, 107, 0.16), transparent 70%),
+    linear-gradient(180deg, var(--room) 0%, var(--ink) 70%);
+  transition: opacity 0.4s ease;
+}
+#splash.gone { opacity: 0; pointer-events: none; }
+
+.splash-card { text-align: center; max-width: 420px; }
+
+.splash-vials { display: flex; gap: 16px; justify-content: center; margin-bottom: 22px; }
+.splash-vials i {
+  width: 30px; height: 62px; border-radius: 8px 8px 13px 13px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0 32%, var(--c) 32%);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 26px var(--c);
+  animation: bob 2.6s ease-in-out infinite;
+}
+.splash-vials i:nth-child(2) { animation-delay: 0.35s; }
+.splash-vials i:nth-child(3) { animation-delay: 0.7s; }
+@keyframes bob { 50% { transform: translateY(-9px) rotate(-3deg); } }
+
+#splash h1 {
+  font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 9vw, 3.4rem);
+  margin: 0 0 6px; letter-spacing: -0.5px; text-wrap: balance;
+  color: var(--parchment); text-shadow: 0 0 34px rgba(255, 196, 107, 0.4);
+}
+#splash p { margin: 0 0 30px; color: var(--muted); font-size: 1.05rem; }
+
+.big-btn {
+  font-family: var(--display); font-weight: 800; font-size: 1.22rem;
+  padding: 16px 34px; border-radius: 999px;
+  color: #2a1a06;
+  background: linear-gradient(180deg, #ffd88f, var(--lamp));
+  box-shadow: 0 10px 0 var(--lamp-dim), 0 16px 38px rgba(255, 196, 107, 0.32);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.big-btn:active { transform: translateY(6px); box-shadow: 0 4px 0 var(--lamp-dim); }
+
+/* ---------------------------------------------------------------- shell */
+
+#app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background:
+    radial-gradient(70% 40% at 50% 6%, rgba(255, 196, 107, 0.13), transparent 62%),
+    linear-gradient(180deg, var(--room) 0%, var(--ink-2) 48%, var(--ink) 100%);
+}
+
+main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+
+header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+.brand {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--display); font-weight: 800; font-size: 1.05rem;
+  color: var(--parchment);
+}
+.brand-drop {
+  width: 13px; height: 17px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  transform: rotate(180deg);
+  background: linear-gradient(180deg, var(--magic), #2fa97a);
+  box-shadow: 0 0 14px rgba(111, 227, 174, 0.7);
+}
+.tools { display: flex; gap: 8px; }
+.tool {
+  position: relative;
+  width: 44px; height: 44px; border-radius: 14px;
+  display: grid; place-items: center; font-size: 1.2rem;
+  background: var(--room-2); border: 1px solid var(--line);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.tool:active { transform: scale(0.93); }
+.badge {
+  position: absolute; top: -5px; right: -5px; min-width: 21px; height: 21px; padding: 0 5px;
+  border-radius: 999px; display: grid; place-items: center;
+  font-family: var(--ui); font-size: 0.72rem; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #2a1a06; background: var(--lamp);
+}
+.tool.ding { animation: ding 0.6s ease; }
+@keyframes ding {
+  30% { transform: scale(1.22) rotate(-9deg); }
+  60% { transform: scale(1.08) rotate(6deg); }
+}
+
+/* ------------------------------------------------------------ the recipe */
+/* Three notches across the top, the way the game she likes shows what you picked. */
+
+.recipe {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 2px 16px 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(11, 7, 24, 0.55);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.notch {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--c, transparent);
+  border: 2px dashed rgba(255, 255, 255, 0.24);
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.notch.filled {
+  border-style: solid; border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 18px var(--c), inset 0 -6px 12px rgba(0, 0, 0, 0.28);
+}
+.notch.pop { animation: pop 0.34s cubic-bezier(.34, 1.6, .5, 1); }
+@keyframes pop { 40% { transform: scale(1.32); } }
+.plus { color: var(--muted); font-weight: 700; font-size: 1rem; }
+
+/* ------------------------------------------------------------- the stage */
+
+.stage {
+  position: relative;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center; justify-items: center;
+  padding: 4px 16px 0;
+  min-height: 0;
+}
+.lamp {
+  position: absolute; inset: 0;
+  background: radial-gradient(42% 40% at 50% 34%, rgba(255, 196, 107, 0.16), transparent 68%);
+  pointer-events: none;
+}
+
+.flask-wrap { display: grid; place-items: center; min-height: 0; height: 100%; }
+
+.flask {
+  position: relative;
+  height: 100%;
+  max-height: 340px;
+  aspect-ratio: 220 / 280;
+  max-width: 100%;
+  transition: transform 0.2s ease;
+}
+.flask svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.flask::before {
+  content: ''; position: absolute; inset: 8% 0 0;
+  background: radial-gradient(circle at 50% 64%, var(--liquid, transparent), transparent 58%);
+  opacity: 0; filter: blur(26px); transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.flask.wet::before { opacity: 0.3; }
+.flask.brewed::before { opacity: 0.55; }
+.flask.over { transform: scale(1.05); }
+.flask.pour { animation: shake 0.42s ease; }
+@keyframes shake {
+  25% { transform: rotate(-2.5deg); }
+  60% { transform: rotate(2deg); }
+}
+.flask.bubbling { animation: boil 0.62s ease-in-out 2; }
+@keyframes boil { 50% { transform: translateY(-6px) scale(1.03); } }
+
+.glass-body { fill: var(--glass); }
+.glass-edge { fill: none; stroke: rgba(255, 255, 255, 0.34); stroke-width: 3.5; stroke-linejoin: round; }
+.glass-shine { fill: none; stroke: rgba(255, 255, 255, 0.26); stroke-width: 7; stroke-linecap: round; }
+.glass-rim { fill: rgba(255, 255, 255, 0.2); }
+
+#fill, .wave-path { fill: var(--liquid, transparent); transition: fill 0.45s ease; }
+#fill { transition: y 0.45s cubic-bezier(.3, .9, .3, 1), height 0.45s cubic-bezier(.3, .9, .3, 1), fill 0.45s ease; }
+#wave { transition: transform 0.45s cubic-bezier(.3, .9, .3, 1), opacity 0.3s ease; }
+.wave-path { animation: wave 3.4s linear infinite; }
+@keyframes wave { to { transform: translateX(-120px); } }
+
+.bubbles circle { fill: rgba(255, 255, 255, 0.3); opacity: 0; }
+.flask.wet .bubbles circle { animation: rise 3s var(--d) ease-in infinite; }
+@keyframes rise {
+  0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+  18%  { opacity: 0.75; }
+  100% { opacity: 0; transform: translateY(-110px) scale(1.1); }
+}
+
+#cork rect { fill: #c08f5c; }
+#cork .cork-lip { fill: #92663c; }
+#cork { opacity: 0; transform: translateY(18px); transition: opacity 0.3s ease 0.1s, transform 0.4s cubic-bezier(.34, 1.5, .5, 1) 0.1s; }
+.flask.brewed #cork { opacity: 1; transform: translateY(0); }
+
+.mouth { position: absolute; left: 50%; top: 14%; width: 1px; height: 1px; }
+
+.sparkles { position: absolute; inset: 0; pointer-events: none; }
+.sparkles i {
+  position: absolute; left: 50%; top: 52%; font-size: 1.35rem; font-style: normal;
+  animation: spark 1s ease-out forwards;
+}
+@keyframes spark {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  25%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(40deg); }
+}
+
+/* ------------------------------------------------------------ the readout */
+
+.readout { display: grid; justify-items: center; gap: 6px; padding-bottom: 6px; min-height: 96px; }
+
+.label {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+  color: var(--parchment);
+  opacity: 0; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.label.show { opacity: 1; transform: none; }
+.label.bounce { animation: bounce 0.55s cubic-bezier(.34, 1.5, .5, 1); }
+@keyframes bounce { 35% { transform: scale(1.14); } }
+.label-emoji { font-size: 1.15em; filter: drop-shadow(0 0 12px rgba(255, 196, 107, 0.5)); }
+.label-name { text-transform: capitalize; text-wrap: balance; text-align: center; }
+
+.hint { margin: 0; color: var(--muted); font-size: 0.95rem; text-align: center; }
+.again { font-size: 1.05rem; padding: 13px 28px; margin-top: 2px; }
+
+/* -------------------------------------------------------------- the rack */
+
+footer { position: relative; padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+.rack {
+  display: flex; flex-wrap: wrap; gap: 6px 4px; justify-content: center;
+  padding: 10px 16px 6px;
+  max-height: 34vh; overflow-y: auto;
+  position: relative; z-index: 1;
+}
+.plank {
+  height: 16px;
+  background: repeating-linear-gradient(90deg, var(--wood) 0 58px, var(--wood-2) 58px 60px);
+  border-top: 2px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 -14px 26px rgba(11, 7, 24, 0.55);
+}
+
+.jar {
+  width: 56px; height: 76px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  touch-action: none;
+  transition: transform 0.14s ease;
+}
+.jar:active { transform: translateY(-5px); }
+.jar.lifted { opacity: 0.25; }
+
+.jar .cork {
+  width: 17px; height: 9px; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #c08f5c, #92663c);
+  margin-bottom: -2px; position: relative; z-index: 2;
+}
+.jar .glass {
+  position: relative; overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.26);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 0 16px -2px var(--c), inset 0 -3px 8px rgba(0, 0, 0, 0.3);
+}
+.jar .fluid {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 70%;
+  background: var(--c);
+  border-radius: 40% 40% 0 0 / 14px 14px 0 0;
+}
+.jar .shine {
+  position: absolute; left: 20%; top: 14%; width: 4px; height: 42%;
+  border-radius: 3px; background: rgba(255, 255, 255, 0.55); transform: rotate(9deg);
+}
+
+.jar.vial  .glass { width: 26px; height: 54px; border-radius: 7px 7px 11px 11px; }
+.jar.flask .glass { width: 40px; height: 46px; border-radius: 15px 15px 19px 19px; }
+.jar.pot   .glass { width: 42px; height: 39px; border-radius: 9px 9px 13px 13px; }
+
+/* --------------------------------------------------------- flying pieces */
+
+.fly-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+.fly, .ghost {
+  position: fixed; left: 0; top: 0;
+  border-radius: 12px 12px 16px 16px;
+  background: var(--c);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 26px var(--c);
+}
+.ghost { transform: translate(-50%, -50%); }
+
+/* -------------------------------------------------------------- the shelf */
+
+.sheet {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(6, 3, 14, 0.7);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.sheet-inner {
+  width: 100%; max-width: 760px; max-height: 86%;
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, var(--room-2), var(--room));
+  border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: slide-up 0.3s cubic-bezier(.2, .8, .3, 1);
+}
+@keyframes slide-up { from { transform: translateY(24px); opacity: 0; } }
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 20px 12px;
+}
+.sheet-head h2 {
+  margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.35rem;
+  color: var(--parchment);
+}
+.sheet-body { overflow-y: auto; padding: 0 20px 22px; -webkit-overflow-scrolling: touch; }
+.empty-note { color: var(--muted); margin: 6px 0 14px; max-width: 42ch; }
+
+.shelf-grid {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+.found {
+  display: grid; justify-items: center; gap: 6px;
+  padding: 12px 8px 10px; border-radius: 16px;
+  background: rgba(11, 7, 24, 0.42);
+  border: 1px solid var(--line);
+  transition: transform 0.14s ease;
+}
+.found:active { transform: scale(0.95); }
+.found-bottle {
+  width: 30px; height: 44px; border-radius: 9px 9px 13px 13px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0 26%, var(--c) 26%);
+  border: 2px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 0 18px -3px var(--c);
+}
+.found-emoji { font-size: 1.15rem; line-height: 1; }
+.found-name {
+  font-size: 0.78rem; font-weight: 600; line-height: 1.25;
+  text-align: center; text-transform: capitalize; color: var(--parchment);
+}
+
+/* ---------------------------------------------------------------- stamp */
+
+.build {
+  position: fixed; right: 7px; z-index: 45;
+  bottom: calc(3px + env(safe-area-inset-bottom, 0px));
+  font-size: 0.6rem; color: rgba(242, 230, 210, 0.22);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+
+/* ------------------------------------------------------------ small room */
+
+/* On a phone the rack has to fit without scrolling. The jars are drag handles
+   with touch-action:none, so a rack that scrolled would be a rack she could not
+   scroll: every drag would pick up a jar instead. Size it to fit. */
+@media (max-width: 420px) {
+  .rack { max-height: 42vh; gap: 4px 2px; padding-inline: 10px; }
+  .jar { width: 44px; height: 64px; }
+  .jar.vial  .glass { width: 22px; height: 44px; }
+  .jar.flask .glass { width: 33px; height: 38px; }
+  .jar.pot   .glass { width: 35px; height: 32px; }
+  .jar .cork { width: 15px; height: 8px; }
+  .notch { width: 34px; height: 34px; }
+  .recipe { gap: 7px; padding: 8px 12px; }
+  .flask { max-height: 280px; }
+}
+@media (max-height: 620px) {
+  .flask { max-height: 220px; }
+  .rack { max-height: 30vh; }
+  .readout { min-height: 78px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
