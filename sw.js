@@ -7,7 +7,7 @@
    Color Lab shipped a cache-first-for-everything worker once and it pinned every
    device that had loaded the app to that build permanently. Do not do that again. */
 
-var VERSION = '1.0.2';
+var VERSION = '1.0.3';
 var CACHE = 'potion-lab-' + VERSION;
 
 var SHELL = [

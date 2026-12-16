@@ -91,7 +91,8 @@ since ~270 immutable files should never cost a round trip. Google Fonts are cach
 so the app still looks right offline. The service worker is registered with
 `updateViaCache: 'none'` and installs its shell with `{cache: 'reload'}`, because a browser
 serving a cached `sw.js` will otherwise pin a device to an old build indefinitely. When a
-new worker takes over, the page reloads itself once.
+new worker takes over, the page does not reload: it is already running the new shell, and
+a reload a few seconds after launch threw her back to the splash (removed in v1.0.3).
 
 To cut a release, bump **both** `VERSION` in `app.js` (what gets displayed) and `VERSION`
 in `sw.js` (what names the cache). They are deliberately separate, so that the displayed
